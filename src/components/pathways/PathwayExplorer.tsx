@@ -191,6 +191,7 @@ export default function PathwayExplorer({
   useEffect(() => {
     if (initialDatasetId && initialDatasetId !== datasetId) {
       setDatasetId(initialDatasetId);
+      setSelectedPathway(null);
       setCohortGseaResults([]);
       setCohortGseaRankedGenes([]);
       const cfg = DATASET_CONFIG[initialDatasetId];
@@ -212,6 +213,11 @@ export default function PathwayExplorer({
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialDatasetId]);
+
+  // Clear stale selectedPathway whenever workflow changes (e.g. ORA -> GSEA)
+  useEffect(() => {
+    setSelectedPathway(null);
+  }, [workflow]);
 
   // ── Custom ORA state ──────────────────────────────────────
   const [customOraGeneText, setCustomOraGeneText] = useState<string>(
@@ -586,6 +592,19 @@ export default function PathwayExplorer({
 
     return afterSearch;
   }, [rawActiveResults, fdrThreshold, minOverlap, dbFilter, directionFilter, keywordSearch, analysisMode, workflow]);
+
+  // Ensure the curve view always receives a valid pathway from the active workflow & cohort
+  const activeCurvePathway = useMemo(() => {
+    if (
+      selectedPathway &&
+      filteredResults.some(
+        (r) => r.pathwayId === selectedPathway.pathwayId && r.analysisMode === analysisMode
+      )
+    ) {
+      return selectedPathway;
+    }
+    return filteredResults[0] || null;
+  }, [selectedPathway, filteredResults, analysisMode]);
 
   const activeDatasetName = useMemo(() => {
     if (workflow === "cohort_ora") {
@@ -1122,8 +1141,14 @@ export default function PathwayExplorer({
           {analysisMode === "ORA" ? "ORA Summary Dot Plot" : "GSEA Summary Dot Plot"}
         </button>
         <button
-          onClick={() => setActiveView("curve")}
-          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-semibold transition ${activeView === "curve" ? "bg-slate-900 text-teal-400 border border-slate-800 shadow" : "text-slate-400 hover:text-white"}`}
+          onClick={() => {
+            if (workflow === "cohort_ora") {
+              setSelectedPathway(null);
+              setWorkflow("cohort_gsea");
+            }
+            setActiveView("curve");
+          }}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-semibold transition cursor-pointer ${activeView === "curve" ? "bg-slate-900 text-teal-400 border border-slate-800 shadow" : "text-slate-400 hover:text-white"}`}
         >
           <Zap className="w-4 h-4 text-amber-400" />
           {analysisMode === "ORA" ? "Enrichment Curve (GSEA)" : "Enrichment Curve"}
@@ -1269,11 +1294,16 @@ export default function PathwayExplorer({
             )}
             {activeView === "curve" && (
               <GSEAEnrichmentCurve
-                pathway={selectedPathway || filteredResults[0]}
+                pathway={activeCurvePathway}
                 availablePathways={filteredResults}
                 onSelectPathway={setSelectedPathway}
                 onOpenDetailModal={setDetailModalPathway}
                 onClose={() => setSelectedPathway(null)}
+                onSwitchToCohortGsea={() => {
+                  setSelectedPathway(null);
+                  setWorkflow("cohort_gsea");
+                  setActiveView("curve");
+                }}
                 datasetName={activeDatasetName}
                 comparisonLabel={activeComparisonLabel}
               />

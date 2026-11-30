@@ -14,6 +14,7 @@ interface GSEAEnrichmentCurveProps {
   onSelectPathway?: (pathway: PathwayEnrichmentResult) => void;
   onOpenDetailModal?: (pathway: PathwayEnrichmentResult) => void;
   onClose?: () => void;
+  onSwitchToCohortGsea?: () => void;
   datasetName?: string;
   comparisonLabel?: string;
 }
@@ -24,6 +25,7 @@ export default function GSEAEnrichmentCurve({
   onSelectPathway, 
   onOpenDetailModal,
   onClose, 
+  onSwitchToCohortGsea,
   datasetName, 
   comparisonLabel 
 }: GSEAEnrichmentCurveProps) {
@@ -690,8 +692,20 @@ export default function GSEAEnrichmentCurve({
           </div>
         </div>
       ) : (
-        <div className="bg-slate-950 border border-slate-800 p-4 rounded-xl text-xxs text-slate-400 font-mono">
-          <p>Over-Representation Analysis (ORA) mode evaluates overlap hypergeometric significance. GSEA running enrichment score mountain plot requires ranked transcriptome GSEA mode.</p>
+        <div className="bg-slate-950 border border-slate-800 p-5 rounded-xl text-xs text-slate-400 font-mono flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <p className="leading-relaxed">
+            Over-Representation Analysis (ORA) evaluates DEG overlap significance. The running Enrichment Score mountain plot requires ranked transcriptome GSEA mode.
+          </p>
+          {onSwitchToCohortGsea && (
+            <button
+              type="button"
+              onClick={onSwitchToCohortGsea}
+              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-lg flex items-center gap-2 transition whitespace-nowrap shadow cursor-pointer shrink-0"
+            >
+              <Zap className="w-3.5 h-3.5 text-amber-300" />
+              <span>Run Cohort GSEA &amp; Show Curve</span>
+            </button>
+          )}
         </div>
       )}
 
