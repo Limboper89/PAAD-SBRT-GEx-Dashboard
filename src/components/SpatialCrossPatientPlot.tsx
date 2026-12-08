@@ -225,7 +225,19 @@ export default function SpatialCrossPatientPlot({
       ctx.font = `bold 44px ${PUB_FONT_NUM}`;
       const exprTextW = ctx.measureText(exprText).width + 26;
       const exprPillH = 54;
-      const exprPillY = pointY - exprPillH - 18;
+      // Avoid vertical collision between the red intensity pill and the bar % pill
+      let exprPillY = pointY - exprPillH - 22;
+      const overlapsPctPill =
+        exprPillY < pillY + pillH + 8 && exprPillY + exprPillH > pillY - 8;
+      if (overlapsPctPill) {
+        if (pointY >= barY - 12) {
+          // Place intensity pill cleanly below the red dot inside the bar
+          exprPillY = Math.min(plotBottom - exprPillH - 12, pointY + 26);
+        } else {
+          // Push intensity pill cleanly above the % pill
+          exprPillY = Math.max(padTop + 8, pillY - exprPillH - 14);
+        }
+      }
 
       ctx.fillStyle = "#f43f5e";
       ctx.fillRect(cx - exprTextW / 2, exprPillY, exprTextW, exprPillH);

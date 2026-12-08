@@ -16,7 +16,7 @@ export const PORTAL_METADATA = {
   appVersion: "1.3.0",
   targetJournal: "Nature Communications",
   datasetVersions: {
-    sbrtBulk: "GSE225767 (Radiotherapy Pre/Post Paired Bulk RNA-seq)",
+    sbrtBulk: "GSE225767 (Unpaired Pre- vs. Post-SBRT Bulk RNA-seq)",
     tcgaGtex: "TCGA-PAAD vs GTEx Pancreas (349-sample Normal Reference Atlas)",
     singleNucleus: "GSE202051 (224,988 Nuclei PDAC Single-Nucleus Atlas)",
     spatial: "GSE274103 (Patient Tumor Visium Spatial Transcriptomics)"

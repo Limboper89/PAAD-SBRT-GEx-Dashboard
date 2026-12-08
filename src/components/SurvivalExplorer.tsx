@@ -714,9 +714,11 @@ export default function SurvivalExplorer({
     drawFittedText(ctx, "TCGA-PAAD: Overall Survival", 90, 110, size - 180, 100, "bold", PUB_FONT_SANS);
 
     ctx.fillStyle = isLight ? "#334155" : "#94a3b8";
+    const lowPct = Number((tcgaResult.cutoff_percentile ?? 50).toFixed(1));
+    const highPct = Number((100 - lowPct).toFixed(1));
     const stratLabel =
       stratMethod === "optimal"
-        ? `Optimal Cutpoint (${100 - (tcgaResult.cutoff_percentile ?? 50)}% High / ${tcgaResult.cutoff_percentile ?? 50}% Low)`
+        ? `Optimal Cutpoint (${highPct.toFixed(1)}% High / ${lowPct.toFixed(1)}% Low)`
         : stratMethod === "tertile"
         ? "Tertiles (Top 33% vs Bottom 33%)"
         : stratMethod === "quartile"
